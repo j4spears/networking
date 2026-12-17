@@ -3,6 +3,8 @@
 
 #include <SFML/Graphics.hpp>
 #include "Board.h"
+#include "Server.h"
+#include "Client.h"
 
 class Game
 {
@@ -21,6 +23,22 @@ class Game
  private:
 	sf::RenderWindow& window;
 
+	std::unique_ptr<Server> server;
+	std::unique_ptr<Client> client;
+	std::thread server_thread;
+	std::thread client_thread;
+
 	std::shared_ptr<Board> board;
+
+	sf::Font font{ "../Data/Fonts/OpenSans-Bold.ttf" };
+	sf::Text host_button{font};
+	sf::Text join_button{font};
+
+	enum GAME_STATES {
+		MENU,
+		GAME
+	};
+
+	GAME_STATES game_state = MENU;
 };
 
