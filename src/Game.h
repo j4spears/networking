@@ -20,6 +20,9 @@ class Game
 	void keyReleased(const sf::Event::KeyReleased* event);
 	void mouseMoved(const sf::Event::MouseMoved* event);
 
+	void sendMove(std::string message);
+	void receiveMove(std::string message);
+
  private:
 	sf::RenderWindow& window;
 

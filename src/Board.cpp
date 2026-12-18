@@ -1,7 +1,8 @@
 #include <iostream>
 #include "Board.h"
+#include "Game.h"
 
-Board::Board(sf::RenderWindow& _window) : window(_window)
+Board::Board(sf::RenderWindow& _window, Game* _game) : window(_window), game(_game)
 {
     piece_size_target = { 0,0 };
     current_turn = 0;
@@ -126,6 +127,13 @@ void Board::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
             {
                 std::cout << "Piece moved from (" << piece->getOrigin().x << "," << piece->getOrigin().y
                     << ") to (" << piece->getDestination().x << "," << piece->getDestination().y << ")." << std::endl;
+
+                std::string message = std::to_string(piece->getOrigin().x) + " " +
+                    std::to_string(piece->getOrigin().y) + " " +
+                    std::to_string(piece->getDestination().x) + " " +
+                    std::to_string(piece->getDestination().y);
+
+                game->sendMove(message);
                 //If the piece has been placed, and it's not where it came from, end the turn
                 endTurn();
             }
@@ -215,5 +223,23 @@ void Board::endTurn()
     if (current_turn >= players.size())
     {
         current_turn = 0;
+    }
+}
+
+void Board::applyMove(int originX, int originY, int destinationX, int destinationY)
+{
+    // Get the tiles at the origin and destination coordinates
+    std::shared_ptr<Tile> originTile = grid[originX + originY * grid_size.x];
+    std::shared_ptr<Tile> destinationTile = grid[destinationX + destinationY * grid_size.x];
+
+    // Get the piece currently occupying the origin tile
+    std::shared_ptr<Piece> piece = originTile->getPiece();
+
+    // Move the piece if one exists at the origin
+    if (piece != nullptr)
+    {
+        originTile->removePiece();
+        destinationTile->dropPiece(piece);
+        endTurn();
     }
 }

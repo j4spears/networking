@@ -84,3 +84,8 @@ sf::Vector2f Tile::getCentre()
 	sf::Vector2f centre = rectangle.position + (rectangle.size.componentWiseDiv({ 2,2 }));
 	return centre;
 }
+
+void Tile::removePiece()
+{
+	piece = nullptr;
+}

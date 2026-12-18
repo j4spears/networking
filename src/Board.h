@@ -10,10 +10,12 @@ enum Colour // This ordering is important!
 	BLACK
 };
 
+class Game;
+
 class Board
 {
 public:
-	Board(sf::RenderWindow& _window);
+	Board(sf::RenderWindow& _window, Game* _game);
 	void init();
 	void render();
 	void update();
@@ -21,9 +23,11 @@ public:
 	void mouseButtonReleased(const sf::Event::MouseButtonReleased* event);
 	void mouseMoved(const sf::Event::MouseMoved* event);
 	void endTurn();
+	void applyMove(int originX, int originY, int destinationX, int destinationY);
 
 private:
 	sf::RenderWindow& window;
+	Game* game;
 
 	//Board implementation
 	sf::Vector2i grid_size;

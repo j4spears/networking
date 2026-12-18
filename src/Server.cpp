@@ -1,7 +1,10 @@
 #include "Server.h"
-#include "Server.h"
-#include "Server.h"
-#include "Server.h"
+#include "Board.h"
+#include <sstream>
+
+Server::Server(Board* _board) : board(_board)
+{
+}
 
 void Server::init()
 {
@@ -67,15 +70,30 @@ void Server::listen(sf::TcpSocket& c_socket)
 		{
 			continue_recieving = false;
 			std::cout << "Disconnected" << std::endl;
+			break;
 		}
 
 		if (recieved < 1028) { data[recieved] = '\0'; }
+
+		int originX, originY, destinationX, destinationY;
+		std::stringstream stream(data);
+
+		stream >> originX >> originY >> destinationX >> destinationY;
+
+		board->applyMove(originX, originY, destinationX, destinationY);
+
 		relay(data, c_socket);
 	}
 }
 
-void Server::send(std::string buffer, sf::TcpSocket& c_socket)
+void Server::send(std::string message)
 {
+	std::lock_guard<std::mutex> lck(mutex);
+
+	for (std::unique_ptr<sf::TcpSocket>& connection : connections)
+	{
+		connection->send(message.c_str(), message.length());
+	}
 }
 
 void Server::input()

@@ -16,7 +16,7 @@ Game::~Game()
 
 bool Game::init()
 {
-    board = std::make_shared<Board>(window);
+    board = std::make_shared<Board>(window, this);
     board->init();   
 
     host_button.setString("Host Game");
@@ -52,7 +52,7 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
         {
             game_state = GAME;
             std::cout << "Creating server..." << std::endl;
-            server = std::make_unique<Server>();
+            server = std::make_unique<Server>(board.get());
             server->init();
             server_thread = std::thread([&] { server->run(); });
             server_thread.detach();
@@ -61,7 +61,7 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
         {
             game_state = GAME;
             std::cout << "Attempting to connect to server..." << std::endl;
-            client = std::make_unique<Client>();
+            client = std::make_unique<Client>(board.get());
             client->connect();
             client_thread = std::thread([&] { client->run(); });
             client_thread.detach();
@@ -88,6 +88,32 @@ void Game::keyReleased(const sf::Event::KeyReleased* event)
 void Game::mouseMoved(const sf::Event::MouseMoved* event)
 {
     board->mouseMoved(event);
+}
+
+void Game::sendMove(std::string message)
+{
+    if (game_state == GAME)
+    {
+        if (server != nullptr)
+        {
+            server->send(message);
+        }
+        else if (client != nullptr)
+        {
+            client->send(message);
+        }
+    }
+}
+
+void Game::receiveMove(std::string message)
+{
+    std::stringstream stream(message);
+
+    int originX, originY, destinationX, destinationY;
+
+    stream >> originX >> originY >> destinationX >> destinationY;
+
+    board->applyMove( originX, originY, destinationX, destinationY );
 }
 
 

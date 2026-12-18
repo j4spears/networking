@@ -1,4 +1,10 @@
 #include "Client.h"
+#include "Board.h"
+#include <sstream>
+
+Client::Client(Board* _board) : board(_board)
+{
+}
 
 void Client::connect()
 {
@@ -56,6 +62,19 @@ void Client::run()
 		{
 			if (recieved < 1028) static_buffer[recieved] = '\0';
 			std::cout << static_buffer << std::endl;
+
+			int originX, originY, destinationX, destinationY;
+
+			std::stringstream stream(static_buffer);
+
+			stream >> originX >> originY >> destinationX >> destinationY;
+
+			board->applyMove(originX, originY, destinationX, destinationY);
 		}
 	}
+}
+
+void Client::send(std::string message)
+{
+	socket->send(message.c_str(), message.length());
 }

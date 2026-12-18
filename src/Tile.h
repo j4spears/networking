@@ -19,6 +19,7 @@ public:
 	int getSize() { return size; }	
 	sf::RectangleShape& getShape() { return shape; }
 	std::shared_ptr<Piece> getPiece() { return piece; }
+	void removePiece();
 
 private:
 	sf::RectangleShape shape;
