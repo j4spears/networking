@@ -16,6 +16,7 @@ void Client::connect()
 	if (socket->connect(*sf::IpAddress::fromString("127.0.0.1"), 53000) == sf::Socket::Status::Done)
 	{
 		std::cout << "You're connected!" << std::endl;
+		board->assignAsGuest();
 		connected = true;
 	}
 	else

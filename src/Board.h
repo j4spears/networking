@@ -24,6 +24,7 @@ public:
 	void mouseMoved(const sf::Event::MouseMoved* event);
 	void endTurn();
 	void applyMove(int originX, int originY, int destinationX, int destinationY);
+	void assignAsGuest() { playerNumber = 1; }
 
 private:
 	sf::RenderWindow& window;
@@ -53,4 +54,6 @@ private:
 	std::shared_ptr<Tile> hover_tile = nullptr;
 
 	int current_turn;
+
+	int playerNumber = 0;
 };
