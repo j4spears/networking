@@ -25,6 +25,7 @@ public:
 	void endTurn();
 	void applyMove(int originX, int originY, int destinationX, int destinationY);
 	void assignAsGuest() { playerNumber = 1; }
+	bool isMoveValid(int originX, int originY, int destinationX, int destinationY);
 
 private:
 	sf::RenderWindow& window;

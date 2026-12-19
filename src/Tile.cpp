@@ -45,7 +45,6 @@ void Tile::clicked(const sf::Event::MouseButtonPressed* event, std::shared_ptr<P
 		if (piece != nullptr && held_piece == nullptr)
 		{
 			held_piece = piece;
-			piece = nullptr;
 			held_piece->getSprite().setPosition(sf::Vector2f(event->position));
 			held_piece->setOrigin(coordinates);
 		}

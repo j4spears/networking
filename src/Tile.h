@@ -20,6 +20,7 @@ public:
 	sf::RectangleShape& getShape() { return shape; }
 	std::shared_ptr<Piece> getPiece() { return piece; }
 	void removePiece();
+	sf::Vector2i getCoordinates() { return coordinates; };
 
 private:
 	sf::RectangleShape shape;

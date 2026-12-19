@@ -6,7 +6,7 @@
 Game::Game(sf::RenderWindow& game_window)
   : window(game_window)
 {
-  
+ 
 }
 
 Game::~Game()
@@ -112,6 +112,9 @@ void Game::receiveMove(std::string message)
     int originX, originY, destinationX, destinationY;
 
     stream >> originX >> originY >> destinationX >> destinationY;
+
+    int xDifference = destinationX - originX;
+    int yDifference = destinationY - originY;
 
     board->applyMove( originX, originY, destinationX, destinationY );
 }

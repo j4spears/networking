@@ -106,41 +106,30 @@ void Board::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
     if (held_piece != nullptr)
     {
         std::shared_ptr<Piece> piece = held_piece;
-        held_piece = nullptr; // Make sure the mouse gives up the piece before the tile takes over it, in case the mouse moves and changes the piece's position
+        held_piece = nullptr;
+
         if (hover_tile != nullptr)
         {
-            if (!hover_tile->dropPiece(piece)) // If the piece can't be dropped into the tile we're hovering over
-            {
-                // Quick check to see if the piece has a valid origin - not exhaustive, but good enough for now
-                if (piece->getOrigin().x >= 0)
-                {
-                    //If valid origin, put it back where it came from
-                    grid[piece->getOrigin().x + grid_size.x * piece->getOrigin().y]->dropPiece(piece);
-                }
-                else
-                {
-                    //If no valid origin, destroy it
-                    players[piece->getPlayerID()]->removePiece(piece);
-                }
-            }
-            else if (piece->getOrigin() != piece->getDestination())
-            {
-                std::cout << "Piece moved from (" << piece->getOrigin().x << "," << piece->getOrigin().y
-                    << ") to (" << piece->getDestination().x << "," << piece->getDestination().y << ")." << std::endl;
+            sf::Vector2i destination = hover_tile->getCoordinates();
 
+            if (isMoveValid(piece->getOrigin().x, piece->getOrigin().y, destination.x, destination.y))
+            {
                 std::string message = std::to_string(piece->getOrigin().x) + " " +
                     std::to_string(piece->getOrigin().y) + " " +
-                    std::to_string(piece->getDestination().x) + " " +
-                    std::to_string(piece->getDestination().y);
+                    std::to_string(destination.x) + " " +
+                    std::to_string(destination.y);
 
+                applyMove(piece->getOrigin().x, piece->getOrigin().y, destination.x, destination.y);
                 game->sendMove(message);
-                //If the piece has been placed, and it's not where it came from, end the turn
-                endTurn();
+            }
+            else
+            {
+                piece->getSprite().setPosition(grid[piece->getOrigin().x + grid_size.x * piece->getOrigin().y]->getCentre());
             }
         }
         else
         {
-            grid[piece->getOrigin().x + grid_size.x * piece->getOrigin().y]->dropPiece(piece);
+            piece->getSprite().setPosition(grid[piece->getOrigin().x + grid_size.x * piece->getOrigin().y]->getCentre());
         }
     }
 }
@@ -228,18 +217,56 @@ void Board::endTurn()
 
 void Board::applyMove(int originX, int originY, int destinationX, int destinationY)
 {
-    // Get the tiles at the origin and destination coordinates
+    std::cout << "Move valid: " << isMoveValid(originX, originY, destinationX, destinationY) << std::endl;
+
+    if (!isMoveValid(originX, originY, destinationX, destinationY))
+    {
+        return;
+    }
+
+
     std::shared_ptr<Tile> originTile = grid[originX + originY * grid_size.x];
     std::shared_ptr<Tile> destinationTile = grid[destinationX + destinationY * grid_size.x];
 
-    // Get the piece currently occupying the origin tile
     std::shared_ptr<Piece> piece = originTile->getPiece();
 
-    // Move the piece if one exists at the origin
+
     if (piece != nullptr)
     {
         originTile->removePiece();
         destinationTile->dropPiece(piece);
         endTurn();
     }
+}
+
+bool Board::isMoveValid(int originX, int originY, int destinationX, int destinationY)
+{
+
+
+    std::shared_ptr<Tile> originTile = grid[originX + originY * grid_size.x];
+    std::shared_ptr<Tile> destinationTile = grid[destinationX + destinationY * grid_size.x];
+
+    std::shared_ptr<Piece> piece = originTile->getPiece();
+
+    if (piece == nullptr || destinationTile->getPiece() != nullptr)
+    {
+        return false;
+    }
+
+    int xDifference = destinationX - originX;
+    int yDifference = destinationY - originY;
+
+    // Must move exactly one square diagonally
+    if (std::abs(xDifference) != 1 || std::abs(yDifference) != 1)
+    {
+        return false;
+    }
+
+    // Hounds can only move forwards
+    if (piece->getPlayerID() == 1 && yDifference != 1)
+    {
+        return false;
+    }
+
+    return true;
 }
